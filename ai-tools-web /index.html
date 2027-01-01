@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Tools</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    .panel { display: none; border: 1px solid #ccc; padding: 14px; border-radius: 8px; }
+    .panel.active { display: block; }
+    textarea, input { width: 100%; box-sizing: border-box; margin: 8px 0; padding: 8px; }
+    pre { background: #111; color: #0f0; padding: 12px; overflow: auto; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>AI Tools Studio</h2>
+  <label>Backend URL:</label>
+  <input id="apiBase" value="https://BACKEND_KEE.onrender.com" />
+
+  <div class="tabs">
+    <button onclick="openTab('script')">AI Script</button>
+    <button onclick="openTab('tts')">TTS</button>
+    <button onclick="openTab('captions')">Auto Captions</button>
+    <button onclick="openTab('bg')">BG Removal</button>
+  </div>
+
+  <div id="script" class="panel active">
+    <textarea id="prompt" rows="4" placeholder="Mata-duree viidiyoo barreessi..."></textarea>
+    <button onclick="runScript()">Uumi</button>
+  </div>
+
+  <div id="tts" class="panel">
+    <textarea id="ttsText" rows="4" placeholder="Barruu gara sagaleetti jijjiiramu..."></textarea>
+    <button onclick="runTts()">TTS Waami</button>
+  </div>
+
+  <div id="captions" class="panel">
+    <input type="file" id="capFile" accept="video/*,audio/*" />
+    <button onclick="runUpload('/api/captions', 'capFile')">Captions Uumi</button>
+  </div>
+
+  <div id="bg" class="panel">
+    <input type="file" id="bgFile" accept="image/*,video/*" />
+    <button onclick="runUpload('/api/bg-remove', 'bgFile')">BG Haqi</button>
+  </div>
+
+  <h3>Bu'aa</h3>
+  <pre id="out">Eegaa jira...</pre>
+
+  <script>
+    function openTab(id) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+    const base = () => document.getElementById('apiBase').value.replace(/\/+$/, '');
+    const show = (d) => { document.getElementById('out').textContent = JSON.stringify(d, null, 2); };
+
+    async function runScript() {
+      const r = await fetch(base() + '/api/script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: document.getElementById('prompt').value })
+      });
+      show(await r.json());
+    }
+
+    async function runTts() {
+      const r = await fetch(base() + '/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: document.getElementById('ttsText').value })
+      });
+      show(await r.json());
+    }
+
+    async function runUpload(path, inputId) {
+      const f = document.getElementById(inputId).files[0];
+      if (!f) return show({ error: 'Faayilii filadhu.' });
+      const fd = new FormData();
+      fd.append('file', f);
+      const r = await fetch(base() + path, { method: 'POST', body: fd });
+      show(await r.json());
+    }
+  </script>
+</body>
+</html>
